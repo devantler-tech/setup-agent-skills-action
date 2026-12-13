@@ -6,14 +6,14 @@ Install agent skills with the [`gh skill`](https://github.blog/changelog/2026-04
 
 ## Inputs
 
-| Name | Description | Required | Default |
-| ------ | ------------- | ---------- | --------- |
-| `skills` | Newline list of `<owner/repo> <skill>[@pin]`. `@pin` is an optional tag/branch/SHA. `#` comments and blank lines are allowed. | ✅ | — |
-| `agents` | One or more agents passed to `gh skill install --agent`, separated by whitespace, commas, or newlines (e.g. `github-copilot claude-code`). Each skill is installed once per agent. See `gh skill install --help` for the full list of supported agents. | ❌ | `github-copilot` |
-| `scope` | Value passed to `gh skill install --scope` (`project` or `user`) | ❌ | `project` |
-| `gh-version` | Minimum required `gh` version (must support `gh skill`) | ❌ | `2.90.0` |
-| `github-token` | GitHub token exposed to `gh` as `GH_TOKEN` | ❌ | `${{ github.token }}` |
-| `experimental-rate-limit-retry` | Opt in to five install attempts with waits of 60, 120, 240, and 240 seconds (eleven minutes total, plus command runtime). Off keeps the shared fast retry defaults. See [Rate-limit retries](#rate-limit-retries). | ❌ | `false` |
+| Name                            | Description                                                                                                                                                                                                                                             | Required | Default               |
+|---------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|-----------------------|
+| `skills`                        | Newline list of `<owner/repo> <skill>[@pin]`. `@pin` is an optional tag/branch/SHA. `#` comments and blank lines are allowed.                                                                                                                           | Yes      | —                     |
+| `agents`                        | One or more agents passed to `gh skill install --agent`, separated by whitespace, commas, or newlines (e.g. `github-copilot claude-code`). Each skill is installed once per agent. See `gh skill install --help` for the full list of supported agents. | No       | `github-copilot`      |
+| `scope`                         | Value passed to `gh skill install --scope` (`project` or `user`)                                                                                                                                                                                        | No       | `project`             |
+| `gh-version`                    | Minimum required `gh` version (must support `gh skill`)                                                                                                                                                                                                 | No       | `2.90.0`              |
+| `github-token`                  | GitHub token exposed to `gh` as `GH_TOKEN`                                                                                                                                                                                                              | No       | `${{ github.token }}` |
+| `experimental-rate-limit-retry` | Opt in to five install attempts with waits of 60, 120, 240, and 240 seconds (eleven minutes total, plus command runtime). Off keeps the shared fast retry defaults. See [Rate-limit retries](#rate-limit-retries).                                      | No       | `false`               |
 
 ## Rate-limit retries
 
@@ -32,8 +32,8 @@ until real burst recovery is evaluated for the consumer, as tracked in
 
 ## Outputs
 
-| Name | Description |
-| --- | --- |
+| Name               | Description                                                                                                                                                 |
+|--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `installed-skills` | Newline-separated list of `source/skill-name[@pin]` entries that were installed (listed once per skill, regardless of how many agents it was installed for) |
 
 ## Usage
