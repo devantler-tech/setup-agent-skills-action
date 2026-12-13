@@ -35,20 +35,32 @@ run_case() {
   local label="$1" failures="$2" attempts="$3" expected_status="$4" terminate="${5:-false}" status=0
   mkdir "$work/$label"
   (
-  umask 022
-  CASE_DIR="$work/$label" FAILURES="$failures" TERMINATE="$terminate" TMPDIR="$work/temp" \
-    RETRY_MAX_ATTEMPTS="$attempts" RETRY_BASE_DELAY=0 RETRY_MAX_DELAY=0 \
-    "$timeout_cmd" 3 bash "$root/.scripts/retry.sh" "$work/producer"
+    umask 022
+    CASE_DIR="$work/$label" FAILURES="$failures" TERMINATE="$terminate" TMPDIR="$work/temp" \
+      RETRY_MAX_ATTEMPTS="$attempts" RETRY_BASE_DELAY=0 RETRY_MAX_DELAY=0 \
+      "$timeout_cmd" 3 bash "$root/.scripts/retry.sh" "$work/producer"
   ) >"$work/$label/stdout" 2>"$work/$label/stderr" || status=$?
-  [[ "$status" == "$expected_status" ]] || { echo "FAIL: $label status $status" >&2; exit 1; }
+  [[ "$status" == "$expected_status" ]] || {
+    echo "FAIL: $label status $status" >&2
+    exit 1
+  }
   if [[ "$expected_status" == 0 ]]; then
     printf 'success\000\r\n\n' >"$work/expected"
     cmp "$work/expected" "$work/$label/stdout"
   else
-    [[ ! -s "$work/$label/stdout" ]] || { echo "FAIL: failed attempt stdout escaped" >&2; exit 1; }
+    [[ ! -s "$work/$label/stdout" ]] || {
+      echo "FAIL: failed attempt stdout escaped" >&2
+      exit 1
+    }
   fi
-  [[ "$(cat "$work/$label/count")" == "$attempts" ]] || { echo "FAIL: wrong attempt bound" >&2; exit 1; }
-  [[ -z "$(ls -A "$work/temp")" ]] || { echo "FAIL: retry buffer remained" >&2; exit 1; }
+  [[ "$(cat "$work/$label/count")" == "$attempts" ]] || {
+    echo "FAIL: wrong attempt bound" >&2
+    exit 1
+  }
+  [[ -z "$(ls -A "$work/temp")" ]] || {
+    echo "FAIL: retry buffer remained" >&2
+    exit 1
+  }
   grep -qF "diagnostic attempt $attempts" "$work/$label/stderr"
   if [[ "$terminate" == true ]] && kill -0 "$(cat "$work/$label/producer-pid")" 2>/dev/null; then
     echo 'FAIL: interrupted producer remained alive' >&2
@@ -56,7 +68,10 @@ run_case() {
   fi
   local mode
   mode="$(stat -c '%a' "$work/$label/consumer-file" 2>/dev/null || stat -f '%OLp' "$work/$label/consumer-file")"
-  [[ "$mode" == 644 ]] || { echo 'FAIL: retry changed consumer file permissions' >&2; exit 1; }
+  [[ "$mode" == 644 ]] || {
+    echo 'FAIL: retry changed consumer file permissions' >&2
+    exit 1
+  }
   echo "PASS: retry result $label"
 }
 run_case first-success 0 1 0
@@ -75,15 +90,21 @@ CASE_DIR="$work/backoff" FAILURES=5 TMPDIR="$work/temp" \
   "$timeout_cmd" 3 bash "$root/.scripts/retry.sh" "$work/producer" \
   >"$work/backoff/stdout" 2>"$work/backoff/stderr" &
 supervisor=$!
-for ((i=0; i<100; i++)); do
+for ((i = 0; i < 100; i++)); do
   if grep -qF 'retrying in 30s' "$work/backoff/stderr"; then break; fi
   sleep 0.01
 done
-grep -qF 'retrying in 30s' "$work/backoff/stderr" || { echo 'FAIL: no backoff started' >&2; exit 1; }
+grep -qF 'retrying in 30s' "$work/backoff/stderr" || {
+  echo 'FAIL: no backoff started' >&2
+  exit 1
+}
 kill -TERM "$(cat "$work/backoff/helper-pid")"
 status=0
 wait "$supervisor" || status=$?
-[[ "$status" == 143 && ! -s "$work/backoff/stdout" && -z "$(ls -A "$work/temp")" ]] || { echo "FAIL: backoff cancellation status $status" >&2; exit 1; }
+[[ "$status" == 143 && ! -s "$work/backoff/stdout" && -z "$(ls -A "$work/temp")" ]] || {
+  echo "FAIL: backoff cancellation status $status" >&2
+  exit 1
+}
 
 # The real installer wrapper launches its own process. Cancellation must stop
 # that installer as well as the immediate Bash child, without a network call.
@@ -101,24 +122,36 @@ INSTALLER
 chmod +x "$work/nested-bin/gh"
 CASE_DIR="$work/nested" PATH="$work/nested-bin:$PATH" TMPDIR="$work/temp" \
   "$timeout_cmd" 3 bash "$root/.scripts/retry.sh" env TMPDIR="$work/install-temp" \
-    bash "$root/.scripts/gh-skill-install.sh" offline-fixture \
+  bash "$root/.scripts/gh-skill-install.sh" offline-fixture \
   >"$work/nested/stdout" 2>"$work/nested/stderr" &
 supervisor=$!
-for ((i=0; i<100; i++)); do
+for ((i = 0; i < 100; i++)); do
   [[ ! -s "$work/nested/installed" ]] || break
   sleep 0.01
 done
-[[ -s "$work/nested/installed" ]] || { echo 'FAIL: nested installer did not start' >&2; exit 1; }
+[[ -s "$work/nested/installed" ]] || {
+  echo 'FAIL: nested installer did not start' >&2
+  exit 1
+}
 nested_pid="$(cat "$work/nested/installer-pid")"
 helper_pid="$(ps -o ppid= -p "$(cat "$work/nested/wrapper-pid")" | tr -d ' ')"
-[[ "$helper_pid" =~ ^[1-9][0-9]*$ ]] || { echo 'FAIL: nested helper identity missing' >&2; exit 1; }
+[[ "$helper_pid" =~ ^[1-9][0-9]*$ ]] || {
+  echo 'FAIL: nested helper identity missing' >&2
+  exit 1
+}
 kill -TERM "$helper_pid"
 status=0
 wait "$supervisor" || status=$?
-[[ "$status" == 143 && ! -s "$work/nested/stdout" && -z "$(ls -A "$work/temp")" ]] || { echo "FAIL: nested cancellation status $status" >&2; exit 1; }
+[[ "$status" == 143 && ! -s "$work/nested/stdout" && -z "$(ls -A "$work/temp")" ]] || {
+  echo "FAIL: nested cancellation status $status" >&2
+  exit 1
+}
 if kill -0 "$nested_pid" 2>/dev/null; then
   state="$(ps -o stat= -p "$nested_pid" 2>/dev/null || true)"
-  [[ "$state" == Z* ]] || { echo 'FAIL: cancelled nested installer remained running' >&2; exit 1; }
+  [[ "$state" == Z* ]] || {
+    echo 'FAIL: cancelled nested installer remained running' >&2
+    exit 1
+  }
 fi
 nested_pid=''
 
@@ -140,23 +173,32 @@ mkfifo "$work/forwarding/result"
 exec 8<>"$work/forwarding/result"
 CASE_DIR="$work/forwarding" NATIVE_CAT="$native_cat" PATH="$work/forwarding-bin:$PATH" TMPDIR="$work/temp" \
   "$timeout_cmd" 4 bash "$root/.scripts/retry.sh" \
-    dd if=/dev/zero bs=1048576 count=4 \
+  dd if=/dev/zero bs=1048576 count=4 \
   >"$work/forwarding/result" 2>"$work/forwarding/stderr" &
 supervisor=$!
-for ((i=0; i<100; i++)); do
+for ((i = 0; i < 100; i++)); do
   [[ ! -s "$work/forwarding/helper-pid" ]] || break
   sleep 0.01
 done
-[[ -s "$work/forwarding/helper-pid" ]] || { echo 'FAIL: result forwarder did not start' >&2; exit 1; }
+[[ -s "$work/forwarding/helper-pid" ]] || {
+  echo 'FAIL: result forwarder did not start' >&2
+  exit 1
+}
 nested_pid="$(cat "$work/forwarding/forwarder-pid")"
 kill -TERM "$(cat "$work/forwarding/helper-pid")"
 status=0
 wait "$supervisor" || status=$?
 exec 8>&-
-[[ "$status" == 143 && -z "$(ls -A "$work/temp")" ]] || { echo "FAIL: blocked result forwarding cancellation status $status" >&2; exit 1; }
+[[ "$status" == 143 && -z "$(ls -A "$work/temp")" ]] || {
+  echo "FAIL: blocked result forwarding cancellation status $status" >&2
+  exit 1
+}
 if kill -0 "$nested_pid" 2>/dev/null; then
   state="$(ps -o stat= -p "$nested_pid" 2>/dev/null || true)"
-  [[ "$state" == Z* ]] || { echo 'FAIL: cancelled result forwarder remained running' >&2; exit 1; }
+  [[ "$state" == Z* ]] || {
+    echo 'FAIL: cancelled result forwarder remained running' >&2
+    exit 1
+  }
 fi
 nested_pid=''
 

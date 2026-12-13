@@ -81,7 +81,7 @@ chmod +x "$tmp/bin/gh" "$tmp/bin/sleep"
 
 run_case() {
   local name=$1 flag=$2 scenario=$3 expected_status=$4 expected_calls=$5 expected_delays=$6
-  local case_dir="$tmp/$name" status=0 actual_delays
+  local case_dir="$tmp/$name" status=0 actual_delays expected_output
   mkdir -p "$case_dir"
   printf '0\n' >"$case_dir/clock"
   printf '0\n' >"$case_dir/count"
@@ -114,7 +114,9 @@ run_case() {
     fail "$name: expected delays '$expected_delays', got '$actual_delays'"
   if [[ $expected_status == 0 ]]; then
     [[ -f "$case_dir/installed" ]] || fail "$name: no installation was completed"
-    [[ $(cat "$case_dir/output") == $'installed-skills<<EOF\ndevantler-tech/agent-plugins/plugins/engineering-practices/skills/ways-of-working@dc62d7fc09d62602d45da43e31cb1c3998bf05c5\nEOF' ]] ||
+    printf -v expected_output 'installed-skills<<EOF\n%s\nEOF' \
+      'devantler-tech/agent-plugins/plugins/engineering-practices/skills/ways-of-working@dc62d7fc09d62602d45da43e31cb1c3998bf05c5'
+    [[ $(cat "$case_dir/output") == "$expected_output" ]] ||
       fail "$name: action output must report the installed pinned skill exactly once"
   else
     [[ ! -e "$case_dir/installed" && ! -s "$case_dir/output" ]] ||

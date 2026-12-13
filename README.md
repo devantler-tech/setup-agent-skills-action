@@ -7,7 +7,7 @@ Install agent skills with the [`gh skill`](https://github.blog/changelog/2026-04
 ## Inputs
 
 | Name | Description | Required | Default |
-|------|-------------|----------|---------|
+| ------ | ------------- | ---------- | --------- |
 | `skills` | Newline list of `<owner/repo> <skill>[@pin]`. `@pin` is an optional tag/branch/SHA. `#` comments and blank lines are allowed. | ✅ | — |
 | `agents` | One or more agents passed to `gh skill install --agent`, separated by whitespace, commas, or newlines (e.g. `github-copilot claude-code`). Each skill is installed once per agent. See `gh skill install --help` for the full list of supported agents. | ❌ | `github-copilot` |
 | `scope` | Value passed to `gh skill install --scope` (`project` or `user`) | ❌ | `project` |
@@ -33,7 +33,7 @@ until real burst recovery is evaluated for the consumer, as tracked in
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| --- | --- |
 | `installed-skills` | Newline-separated list of `source/skill-name[@pin]` entries that were installed (listed once per skill, regardless of how many agents it was installed for) |
 
 ## Usage
