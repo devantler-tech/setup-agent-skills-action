@@ -907,6 +907,8 @@ jobs:
         run: bash .github/tests/test-gh-digest-updater.sh
       - name: Verify release credentials
         run: bash .github/tests/test-release-credentials.sh
+      - name: Verify stale issue dispatch modes
+        run: bash .github/tests/test-stale-issues-dispatch.sh
   # ── .scripts/gh-skill-install.sh (shared idempotent install helper) ─
   test-gh-skill-install-script:
     timeout-minutes: 5
@@ -949,10 +951,15 @@ jobs:
           bash .github/tests/agent-skills-retry-env.sh
           bash .github/tests/agent-skills-rate-limit-cooldown.sh
           bash .github/tests/agent-skills-rate-limit-cooldown-ablation.sh
+  lint:
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@96c7c95f64d7a7e9815a868c5397856ee54bfa07 # v26.12.0
+    permissions:
+      contents: read
   ci-required-checks:
     name: CI - Required Checks
     if: ${{ always() }}
     needs:
+      - lint
       # ── setup-agent-skills ────────────────────────────────────
       - test-setup-agent-skills-inline
       - test-setup-agent-skills-pinned
@@ -971,8 +978,8 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Require every behavior check
+      - name: Require lint and behavior checks
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
         shell: bash
-        run: jq -e 'all(.[]; .result == "success")' <<< "$JOB_RESULTS"
+        run: jq -e 'has("lint") and all(.[]; .result == "success")' <<< "$JOB_RESULTS"
