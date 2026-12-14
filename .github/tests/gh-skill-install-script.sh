@@ -9,7 +9,7 @@ log=$(mktemp)
 export FAKE_GH_LOG="$log"
 trap 'rm -rf "$fakebin"; rm -f "$log"' EXIT
 
-cat > "$fakebin/gh" <<'EOF'
+cat >"$fakebin/gh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -59,7 +59,7 @@ if [[ $last_call != *"--force"* ]]; then
 fi
 echo "already-installed recovery adds --force"
 
-: > "$log"
+: >"$log"
 if FAKE_GH_MODE=hard-fail PATH="$fakebin:$PATH" \
   bash "$script" github/awesome-copilot git-commit --agent github-copilot --scope project; then
   status=0
@@ -78,7 +78,7 @@ if [ "$(grep -c '^call:' "$log")" -ne 1 ]; then
 fi
 echo "non-idempotency failures keep their original exit status"
 
-: > "$log"
+: >"$log"
 FAKE_GH_MODE=success PATH="$fakebin:$PATH" \
   bash "$script" github/awesome-copilot git-commit --agent github-copilot --scope project
 

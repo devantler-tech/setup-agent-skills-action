@@ -1,0 +1,2 @@
+# GitHub's OIDC issuer claim uses the host root. Discovery lives at /.well-known/openid-configuration.
+^https://token\.actions\.githubusercontent\.com/?$
