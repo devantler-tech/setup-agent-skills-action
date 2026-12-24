@@ -38,8 +38,9 @@ The example pins verified releases. Check the
 
 ## Works well with
 
-- [Update Agent Skills](https://github.com/devantler-tech/update-agent-skills-action) opens a pull
-  request when the skills you keep in your repository have a new version.
+- [Update Agent Skills](https://github.com/devantler-tech/update-agent-skills-action) updates the skills
+  you keep in your repository, so you can review each new version in a pull request. It leaves pinned
+  skills alone.
 - [Guard Installed Skill Edits](https://github.com/devantler-tech/guard-installed-skill-edits-action)
   stops edits to an installed skill that the next update would remove.
 
