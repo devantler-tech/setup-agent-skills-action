@@ -41,6 +41,7 @@ if grep -q owner-b "$tmp/output"; then
 fi
 run_case same-name-refused-in-dir 1 1 "$tmp/skills" $'owner-a/skills review\nowner-b/skills review'
 run_case same-folder-from-paths-refused 1 1 '' $'a/x team/review@v1\nb/y skills/review/SKILL.md'
+run_case trailing-slash-refused 1 1 '' $'a/x review\nb/y skills/review/'
 run_case later-skills-still-installed 1 2 '' $'a/x review\nb/y review\nb/y other'
 run_case same-skill-twice 0 2 '' $'owner-a/skills review\nowner-a/skills review'
 run_case same-source-spelled-differently 0 3 '' \
@@ -48,3 +49,5 @@ run_case same-source-spelled-differently 0 3 '' \
 run_case same-source-as-url 0 6 '' \
   $'a/x review\ngithub.com/a/x review\ngit@github.com:a/x.git review\nssh://git@github.com/a/x.git review\nhttp://www.github.com/a/x// review\na/x skills/review/'
 run_case similar-names 0 5 '' $'a/x review\nb/y review-code\nb/y review/deep\na/x 1.0\nb/y 1'
+run_case name-ends-in-other-name 0 2 '' $'a/x code-review\nb/y review'
+run_case name-is-not-a-pattern 0 2 '' $'a/x review\nb/y revie?'
