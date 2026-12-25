@@ -61,4 +61,6 @@ run_case name-is-not-a-pattern 0 2 '' $'a/x review\nb/y re?iew'
 for FAKE_VERSION in 2.90.0 2.91.0; do
   run_case "folders-kept-apart-by-gh-$FAKE_VERSION" 0 2 '' $'a/x team/review\nb/y skills/review/SKILL.md'
   run_case "same-name-refused-with-gh-$FAKE_VERSION" 1 1 '' $'a/x review\nb/y review'
+  run_case "same-path-refused-with-gh-$FAKE_VERSION" 1 3 '' \
+    $'a/x review\nb/y skills/review\na/x skills/team/review/SKILL.md\nb/y team/review\nb/y other'
 done

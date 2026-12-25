@@ -155,7 +155,8 @@ runs:
           folder="${name%/}"
           folder="${folder%/SKILL.md}"
           case "$gh_version" in
-            2.90.*|2.91.*) ;; # These keep `team/review` and `review` apart. Later versions use only the last part.
+            # These keep `team/review` and `review` apart. Later versions use only the last part.
+            2.90.*|2.91.*) folder="${folder#skills/}" ;;
             *) folder="${folder##*/}" ;;
           esac
           # `gh` accepts a repository as owner/repo, with a host, or as a URL. Compare owner/repo only.
