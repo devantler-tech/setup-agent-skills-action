@@ -999,6 +999,7 @@ jobs:
           bash .github/tests/agent-skills-retry-env.sh
           bash .github/tests/agent-skills-rate-limit-cooldown.sh
           bash .github/tests/agent-skills-rate-limit-cooldown-ablation.sh
+          bash .github/tests/same-name-skills.sh
   lint:
     uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@c1b899d8d7169adb849e3765f2722b7f19fec533 # v26.21.23
     permissions:

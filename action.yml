@@ -122,6 +122,11 @@ runs:
         fi
 
         installed_file=$(mktemp)
+        gh_version=$(gh --version 2>/dev/null | awk '/^gh version / && !seen {print $3; seen=1}' || true)
+        # One line per skill folder that is taken: its name, a tab and the repository it came from.
+        nl=$'\n'
+        tab=$'\t'
+        taken="$nl"
         status=0
         processed=0
 
@@ -144,6 +149,30 @@ runs:
           case "$spec" in
             *@*) name=${spec%@*}; pin=${spec#*@} ;;
           esac
+
+          # `gh` names the folder after the skill, so skills with the same name from two repositories
+          # share a folder and the second would replace the first.
+          folder="${name%/}"
+          folder="${folder%/SKILL.md}"
+          case "$gh_version" in
+            # These keep `team/review` and `review` apart. Later versions use only the last part.
+            2.90.*|2.91.*) folder="${folder#skills/}" ;;
+            *) folder="${folder##*/}" ;;
+          esac
+          # `gh` accepts a repository as owner/repo, with a host, or as a URL. Compare owner/repo only.
+          repo=$(printf '%s' "$src" | tr '[:upper:]:' '[:lower:]/' | sed -E 's#/+$##; s#\.git$##; s#^.*/([^/]+/[^/]+)$#\1#')
+          case "$taken" in
+            *"${nl}${folder}${tab}"*)
+              owner="${taken#*"${nl}${folder}${tab}"}"
+              owner="${owner%%"${nl}"*}"
+              if [ "$owner" != "$repo" ]; then
+                echo "::error::Two skills are named '$folder': one from '$owner' and one from '$repo'. They would share a folder, and the second would replace the first. Remove one of them, or install it in a separate step with its own 'dir'."
+                status=1
+                continue
+              fi
+              ;;
+          esac
+          taken="${taken}${folder}${tab}${repo}${nl}"
 
           for target in "${targets[@]}"; do
             if [ -n "$INPUT_DIR" ]; then

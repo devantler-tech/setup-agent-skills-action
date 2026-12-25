@@ -24,6 +24,7 @@ steps:
 
 Each line in `skills` is `<owner/repo> <skill>[@pin]`. The pin is a tag, a branch or a commit. Without
 one, you get the newest release, or the default branch when the repository has no releases.
+Two skills with the same name from different repositories would share a folder, so the second one is refused.
 
 A skill is instructions your agent follows, so read it before you install it, and pin it to the commit
 you read:
