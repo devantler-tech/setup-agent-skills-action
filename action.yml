@@ -122,6 +122,7 @@ runs:
         fi
 
         installed_file=$(mktemp)
+        gh_version=$(gh --version 2>/dev/null | awk '/^gh version / && !seen {print $3; seen=1}' || true)
         # One line per skill folder that is taken: its name, a tab and the repository it came from.
         nl=$'\n'
         tab=$'\t'
@@ -149,11 +150,14 @@ runs:
             *@*) name=${spec%@*}; pin=${spec#*@} ;;
           esac
 
-          # `gh` names the folder after the last part of the skill's path, so skills from two
-          # repositories with the same last part share a folder and the second would replace the first.
+          # `gh` names the folder after the skill, so skills with the same name from two repositories
+          # share a folder and the second would replace the first.
           folder="${name%/}"
           folder="${folder%/SKILL.md}"
-          folder="${folder##*/}"
+          case "$gh_version" in
+            2.90.*|2.91.*) ;; # These keep `team/review` and `review` apart. Later versions use only the last part.
+            *) folder="${folder##*/}" ;;
+          esac
           # `gh` accepts a repository as owner/repo, with a host, or as a URL. Compare owner/repo only.
           repo=$(printf '%s' "$src" | tr '[:upper:]:' '[:lower:]/' | sed -E 's#/+$##; s#\.git$##; s#^.*/([^/]+/[^/]+)$#\1#')
           case "$taken" in

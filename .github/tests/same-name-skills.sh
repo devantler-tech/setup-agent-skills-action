@@ -11,6 +11,10 @@ yq -r '.runs.steps[] | select(.id == "install") | .run' "$repo_root/action.yml" 
 
 cat >"$tmp/bin/gh" <<'SH'
 #!/usr/bin/env bash
+if [[ $1 == --version ]]; then
+  echo "gh version $FAKE_VERSION (2026-01-01)"
+  exit 0
+fi
 printf '%s %s\n' "$3" "$4" >> "$CALLS"
 SH
 chmod +x "$tmp/bin/gh"
@@ -20,7 +24,7 @@ run_case() {
   local name=$1 expected_status=$2 expected_calls=$3 dir=$4 skills=$5 status=0 calls
   : >"$tmp/calls"
   : >"$tmp/output"
-  PATH="$tmp/bin:$PATH" CALLS="$tmp/calls" GITHUB_ACTION_PATH="$repo_root" \
+  PATH="$tmp/bin:$PATH" CALLS="$tmp/calls" FAKE_VERSION="${FAKE_VERSION:-2.92.0}" GITHUB_ACTION_PATH="$repo_root" \
     GITHUB_OUTPUT="$tmp/output" INPUT_SKILLS="$skills" INPUT_AGENTS=claude-code \
     INPUT_SCOPE=project INPUT_DIR="$dir" bash "$tmp/install.sh" >"$tmp/log" 2>&1 || status=$?
   calls=$(wc -l <"$tmp/calls" | tr -d ' ')
@@ -53,3 +57,8 @@ run_case same-source-as-url 0 6 '' \
 run_case similar-names 0 5 '' $'a/x review\nb/y review-code\nb/y review/deep\na/x 1.0\nb/y 1'
 run_case name-ends-in-other-name 0 2 '' $'a/x code-review\nb/y review'
 run_case name-is-not-a-pattern 0 2 '' $'a/x review\nb/y re?iew'
+# gh 2.90 and 2.91 install a skill with a folder in its name into that folder.
+for FAKE_VERSION in 2.90.0 2.91.0; do
+  run_case "folders-kept-apart-by-gh-$FAKE_VERSION" 0 2 '' $'a/x team/review\nb/y skills/review/SKILL.md'
+  run_case "same-name-refused-with-gh-$FAKE_VERSION" 1 1 '' $'a/x review\nb/y review'
+done
