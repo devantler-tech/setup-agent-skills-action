@@ -123,7 +123,9 @@ runs:
 
         installed_file=$(mktemp)
         # One line per skill folder that is taken: its name, a tab and the repository it came from.
-        taken=""
+        nl=$'\n'
+        tab=$'\t'
+        taken="$nl"
         status=0
         processed=0
 
@@ -147,22 +149,25 @@ runs:
             *@*) name=${spec%@*}; pin=${spec#*@} ;;
           esac
 
-          # `gh` names the folder after the last part of the skill's path, so skills with the same
-          # last part share a folder and the second one would replace the first.
+          # `gh` names the folder after the last part of the skill's path, so skills from two
+          # repositories with the same last part share a folder and the second would replace the first.
           folder="${name%/}"
           folder="${folder%/SKILL.md}"
           folder="${folder##*/}"
-          repo=$(printf '%s' "$src" | tr '[:upper:]' '[:lower:]')
-          repo="${repo#https://github.com/}"
-          repo="${repo%/}"
-          repo="${repo%.git}"
-          owner=$(printf '%s' "$taken" | awk -F '\t' -v folder="$folder" '$1 == folder {print $2; exit}')
-          if [ -n "$owner" ] && [ "$owner" != "$repo" ]; then
-            echo "::error::Two skills are named '$folder': one from '$owner' and one from '$repo'. They would share a folder, and the second would replace the first. Remove one of them, or install it in a separate step with its own 'dir'."
-            status=1
-            continue
-          fi
-          taken="${taken}${folder}"$'\t'"${repo}"$'\n'
+          # `gh` accepts a repository as owner/repo, with a host, or as a URL. Compare owner/repo only.
+          repo=$(printf '%s' "$src" | tr '[:upper:]:' '[:lower:]/' | sed -E 's#/+$##; s#\.git$##; s#^.*/([^/]+/[^/]+)$#\1#')
+          case "$taken" in
+            *"${nl}${folder}${tab}"*)
+              owner="${taken#*"${nl}${folder}${tab}"}"
+              owner="${owner%%"${nl}"*}"
+              if [ "$owner" != "$repo" ]; then
+                echo "::error::Two skills are named '$folder': one from '$owner' and one from '$repo'. They would share a folder, and the second would replace the first. Remove one of them, or install it in a separate step with its own 'dir'."
+                status=1
+                continue
+              fi
+              ;;
+          esac
+          taken="${taken}${folder}${tab}${repo}${nl}"
 
           for target in "${targets[@]}"; do
             if [ -n "$INPUT_DIR" ]; then

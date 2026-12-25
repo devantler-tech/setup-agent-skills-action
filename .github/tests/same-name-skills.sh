@@ -45,4 +45,6 @@ run_case later-skills-still-installed 1 2 '' $'a/x review\nb/y review\nb/y other
 run_case same-skill-twice 0 2 '' $'owner-a/skills review\nowner-a/skills review'
 run_case same-source-spelled-differently 0 3 '' \
   $'Owner-A/Skills review\nowner-a/skills skills/review\nhttps://github.com/owner-a/skills.git review'
-run_case similar-names 0 3 '' $'a/x review\nb/y review-code\nb/y review/deep'
+run_case same-source-as-url 0 6 '' \
+  $'a/x review\ngithub.com/a/x review\ngit@github.com:a/x.git review\nssh://git@github.com/a/x.git review\nhttp://www.github.com/a/x// review\na/x skills/review/'
+run_case similar-names 0 5 '' $'a/x review\nb/y review-code\nb/y review/deep\na/x 1.0\nb/y 1'
