@@ -99,9 +99,13 @@ runs:
         # `gh` ignores --agent and --scope when --dir is set, and refuses a second install into the
         # same folder. So a custom folder is one target, not one per agent.
         targets=()
+        # A YAML block value ends in a newline, which would become part of the folder name.
+        INPUT_DIR="${INPUT_DIR#"${INPUT_DIR%%[![:space:]]*}"}"
+        INPUT_DIR="${INPUT_DIR%"${INPUT_DIR##*[![:space:]]}"}"
         if [ -n "$INPUT_DIR" ]; then
           # The shell does not expand a tilde that arrives in a variable.
           case "$INPUT_DIR" in
+            \~) INPUT_DIR="$HOME" ;;
             \~/*) INPUT_DIR="${HOME}/${INPUT_DIR#\~/}" ;;
           esac
           targets+=("$INPUT_DIR")

@@ -224,7 +224,8 @@ jobs:
       - name: "\U0001F9EA Run setup-agent-skills with a folder in the home directory"
         uses: $/
         with:
-          dir: ~/custom-skills
+          dir: |
+            ~/custom-skills
           skills: |
             github/awesome-copilot git-commit
       - name: ✅ Verify the skill is in the custom folders and nowhere else

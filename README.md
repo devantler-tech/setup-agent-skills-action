@@ -46,9 +46,6 @@ with:
 ```
 
 This needs v1.1.0 or newer.
-|
-      github/awesome-copilot git-commit
-```
 
 The example pins verified releases. Check the
 [action releases](https://github.com/devantler-tech/setup-agent-skills-action/releases) for a newer version.
