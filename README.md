@@ -12,7 +12,7 @@ steps:
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
   - name: Install agent skills
-    uses: devantler-tech/setup-agent-skills-action@6b444a63fbbc91788f39dca4d77e13c531534cfe # v1.0.2
+    uses: devantler-tech/setup-agent-skills-action@a039f6960335c37e59b54fa97409ce66605b98b3 # v1.1.0
     with:
       agents: |
         github-copilot
@@ -45,9 +45,7 @@ with:
     github/awesome-copilot git-commit
 ```
 
-This needs v1.1.0 or newer.
-
-The example pins verified releases. Check the
+`dir` needs v1.1.0 or newer. The examples pin verified releases. Check the
 [action releases](https://github.com/devantler-tech/setup-agent-skills-action/releases) for a newer version.
 
 ## Works well with
