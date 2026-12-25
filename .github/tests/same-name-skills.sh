@@ -33,8 +33,10 @@ run_case() {
 }
 
 run_case same-name-refused 1 1 '' $'owner-a/skills review\nowner-b/skills review'
-grep -q "::error::.*'review'.*'owner-a/skills'.*'owner-b/skills'" "$tmp/log" ||
-  { echo "::error::the message must name the skill and both sources" >&2; exit 1; }
+if ! grep -q "::error::.*'review'.*'owner-a/skills'.*'owner-b/skills'" "$tmp/log"; then
+  echo "::error::the message must name the skill and both sources" >&2
+  exit 1
+fi
 if grep -q owner-b "$tmp/output"; then
   echo "::error::a refused skill must not be reported as installed" >&2
   exit 1
@@ -50,4 +52,4 @@ run_case same-source-as-url 0 6 '' \
   $'a/x review\ngithub.com/a/x review\ngit@github.com:a/x.git review\nssh://git@github.com/a/x.git review\nhttp://www.github.com/a/x// review\na/x skills/review/'
 run_case similar-names 0 5 '' $'a/x review\nb/y review-code\nb/y review/deep\na/x 1.0\nb/y 1'
 run_case name-ends-in-other-name 0 2 '' $'a/x code-review\nb/y review'
-run_case name-is-not-a-pattern 0 2 '' $'a/x review\nb/y revie?'
+run_case name-is-not-a-pattern 0 2 '' $'a/x review\nb/y re?iew'
