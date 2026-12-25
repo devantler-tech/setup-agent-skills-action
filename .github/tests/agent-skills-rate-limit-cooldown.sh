@@ -94,7 +94,7 @@ run_case() {
     export GITHUB_ACTION_PATH="$repo_root/."
     export GITHUB_OUTPUT="$case_dir/output" TMPDIR="$case_dir"
     export INPUT_SKILLS='devantler-tech/agent-plugins plugins/engineering-practices/skills/ways-of-working@dc62d7fc09d62602d45da43e31cb1c3998bf05c5'
-    export INPUT_AGENTS=claude-code INPUT_SCOPE=project
+    export INPUT_AGENTS=claude-code INPUT_SCOPE=project INPUT_DIR=
     if [[ $flag == no-env ]]; then
       unset INPUT_EXPERIMENTAL_RATE_LIMIT_RETRY
     else

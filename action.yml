@@ -20,6 +20,12 @@ inputs:
     description: Value passed to `gh skill install --scope` (`project` or `user`)
     required: false
     default: project
+  dir:
+    description: |
+      Folder to install into, passed to `gh skill install --dir`. Each skill is installed there once,
+      so `agents` and `scope` are ignored. Leave it empty to use each agent's own folder.
+    required: false
+    default: ""
   gh-version:
     description: Minimum required `gh` version (must support `gh skill`)
     required: false
@@ -64,6 +70,7 @@ runs:
         INPUT_SKILLS: ${{ inputs.skills }}
         INPUT_AGENTS: ${{ inputs.agents }}
         INPUT_SCOPE: ${{ inputs.scope }}
+        INPUT_DIR: ${{ inputs.dir }}
         INPUT_EXPERIMENTAL_RATE_LIMIT_RETRY: ${{ inputs.experimental-rate-limit-retry }}
       run: |
         set -euo pipefail
@@ -89,15 +96,25 @@ runs:
           exit 1
         fi
 
-        # Split the agents list on whitespace, commas, and newlines.
-        # `|| [ -n "$agent" ]` keeps the final entry when there is no trailing newline.
-        agents=()
-        while IFS= read -r agent || [ -n "$agent" ]; do
-          [ -n "$agent" ] && agents+=("$agent")
-        done < <(printf '%s' "$INPUT_AGENTS" | tr ',' '\n' | tr -s '[:space:]' '\n')
-        if [ ${#agents[@]} -eq 0 ]; then
-          echo "::error::'agents' input is empty. Provide one or more agents (e.g. 'github-copilot claude-code')."
-          exit 1
+        # `gh` ignores --agent and --scope when --dir is set, and refuses a second install into the
+        # same folder. So a custom folder is one target, not one per agent.
+        targets=()
+        if [ -n "$INPUT_DIR" ]; then
+          # The shell does not expand a tilde that arrives in a variable.
+          case "$INPUT_DIR" in
+            \~/*) INPUT_DIR="${HOME}/${INPUT_DIR#\~/}" ;;
+          esac
+          targets+=("$INPUT_DIR")
+        else
+          # Split the agents list on whitespace, commas, and newlines.
+          # `|| [ -n "$agent" ]` keeps the final entry when there is no trailing newline.
+          while IFS= read -r agent || [ -n "$agent" ]; do
+            [ -n "$agent" ] && targets+=("$agent")
+          done < <(printf '%s' "$INPUT_AGENTS" | tr ',' '\n' | tr -s '[:space:]' '\n')
+          if [ ${#targets[@]} -eq 0 ]; then
+            echo "::error::'agents' input is empty. Provide one or more agents (e.g. 'github-copilot claude-code')."
+            exit 1
+          fi
         fi
 
         installed_file=$(mktemp)
@@ -124,13 +141,18 @@ runs:
             *@*) name=${spec%@*}; pin=${spec#*@} ;;
           esac
 
-          for agent in "${agents[@]}"; do
-            if [ -n "$pin" ]; then
-              echo "Installing ${src}/${name}@${pin} (agent=${agent}, scope=${INPUT_SCOPE})..."
-              retry bash "$install_script" "$src" "$name" --agent "$agent" --scope "$INPUT_SCOPE" --pin "$pin"
+          for target in "${targets[@]}"; do
+            if [ -n "$INPUT_DIR" ]; then
+              placement=(--dir "$target")
             else
-              echo "Installing ${src}/${name} (agent=${agent}, scope=${INPUT_SCOPE})..."
-              retry bash "$install_script" "$src" "$name" --agent "$agent" --scope "$INPUT_SCOPE"
+              placement=(--agent "$target" --scope "$INPUT_SCOPE")
+            fi
+            if [ -n "$pin" ]; then
+              echo "Installing ${src}/${name}@${pin} (${placement[*]})..."
+              retry bash "$install_script" "$src" "$name" "${placement[@]}" --pin "$pin"
+            else
+              echo "Installing ${src}/${name} (${placement[*]})..."
+              retry bash "$install_script" "$src" "$name" "${placement[@]}"
             fi
           done
           # Record each skill once, regardless of how many agents it was installed for.

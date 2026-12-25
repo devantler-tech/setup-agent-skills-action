@@ -200,6 +200,53 @@ jobs:
               exit 1
             fi
           done
+  test-setup-agent-skills-dir:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: "\U0001F512 Harden Runner"
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - name: "\U0001F4D1 Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "\U0001F9EA Run setup-agent-skills with a custom folder and two agents"
+        uses: $/
+        with:
+          agents: github-copilot claude-code
+          dir: review tools/skills
+          skills: |
+            github/awesome-copilot git-commit@8fbf6c4a798df51d1d1d8fd37a1aa7e94203109c
+      - name: "\U0001F9EA Run setup-agent-skills with a folder in the home directory"
+        uses: $/
+        with:
+          dir: ~/custom-skills
+          skills: |
+            github/awesome-copilot git-commit
+      - name: ✅ Verify the skill is in the custom folders and nowhere else
+        shell: bash
+        run: |
+          set -euo pipefail
+          for md in "review tools/skills/git-commit/SKILL.md" "${HOME}/custom-skills/git-commit/SKILL.md"; do
+            if [[ ! -f "$md" ]]; then
+              echo "::error::Expected $md to exist"
+              exit 1
+            fi
+          done
+          if ! grep -q '8fbf6c4a798df51d1d1d8fd37a1aa7e94203109c' "review tools/skills/git-commit/SKILL.md"; then
+            echo "::error::The skill in the custom folder does not reference the pinned commit"
+            exit 1
+          fi
+          for unwanted in .agents/skills/git-commit .claude/skills/git-commit "~"; do
+            if [[ -e "$unwanted" ]]; then
+              echo "::error::'dir' was set, so $unwanted should not exist"
+              exit 1
+            fi
+          done
   # ── .scripts/retry.sh (shared reliability helper) ──────────
   test-retry-script:
     timeout-minutes: 5
@@ -966,6 +1013,7 @@ jobs:
       - test-setup-agent-skills-missing-input
       - test-setup-agent-skills-malformed-line
       - test-setup-agent-skills-multi-agent
+      - test-setup-agent-skills-dir
       # ── .scripts/retry.sh (shared reliability helper) ──────────
       - test-retry-script
       # ── .scripts/ensure-gh-skill.sh (shared gh-skill bootstrap) ─

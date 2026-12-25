@@ -33,6 +33,23 @@ skills: |
   devantler-tech/agent-plugins plugins/engineering-practices/skills/ways-of-working@dc62d7fc09d62602d45da43e31cb1c3998bf05c5
 ```
 
+### Install into your own folder
+
+Set `dir` when a tool reads skills from a folder you choose, such as a review job that should not change
+your checkout. Each skill is installed there once, so `agents` and `scope` are ignored:
+
+```yaml
+with:
+  dir: ~/review-skills
+  skills: |
+    github/awesome-copilot git-commit
+```
+
+This needs v1.1.0 or newer.
+|
+      github/awesome-copilot git-commit
+```
+
 The example pins verified releases. Check the
 [action releases](https://github.com/devantler-tech/setup-agent-skills-action/releases) for a newer version.
 
@@ -54,6 +71,7 @@ command writes each skill's source into its own `SKILL.md`.
 | `skills`                        | Newline list of `<owner/repo> <skill>[@pin]`. `@pin` is an optional tag/branch/SHA. `#` comments and blank lines are allowed.                                                                                                                           | Yes      | —                     |
 | `agents`                        | One or more agents passed to `gh skill install --agent`, separated by whitespace, commas, or newlines (e.g. `github-copilot claude-code`). Each skill is installed once per agent. See `gh skill install --help` for the full list of supported agents. | No       | `github-copilot`      |
 | `scope`                         | Value passed to `gh skill install --scope` (`project` or `user`)                                                                                                                                                                                        | No       | `project`             |
+| `dir`                           | Folder to install into, passed to `gh skill install --dir`. Each skill is installed there once, so `agents` and `scope` are ignored.                                                                                                                    | No       | `""`                  |
 | `gh-version`                    | Minimum required `gh` version (must support `gh skill`)                                                                                                                                                                                                 | No       | `2.90.0`              |
 | `github-token`                  | GitHub token exposed to `gh` as `GH_TOKEN`                                                                                                                                                                                                              | No       | `${{ github.token }}` |
 | `experimental-rate-limit-retry` | Opt in to five install attempts with waits of 60, 120, 240, and 240 seconds (eleven minutes total, plus command runtime). Off keeps the shared fast retry defaults. See [Rate-limit retries](#rate-limit-retries).                                      | No       | `false`               |
